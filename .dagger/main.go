@@ -72,7 +72,7 @@ func (m *BlogBuilder) Lint(ctx context.Context, source *dagger.Directory) (strin
 		WithNewFile("public/index.html", "<!DOCTYPE html><html></html>")
 
 	return dag.Container().
-		From("golangci/golangci-lint:v2.9.0-alpine@sha256:efea7fae4d772680c2c2dc3a067bde22c8c0344dde7e800d110589aaee6ce977").
+		From("golangci/golangci-lint:v2.16.0-alpine@sha256:6f57a3cf4ec1cfcfc6d7f17eaf42b139372d760baa4b4ef11323d72d0be28ad5").
 		WithEnvVariable("GOCACHE", "/go-build-cache").
 		WithEnvVariable("GOMODCACHE", "/go-mod-cache").
 		WithEnvVariable("GOLANGCI_LINT_CACHE", "/golangci-lint-cache").
@@ -88,7 +88,7 @@ func (m *BlogBuilder) Lint(ctx context.Context, source *dagger.Directory) (strin
 // Test runs go tests on the server code.
 func (m *BlogBuilder) Test(ctx context.Context, source *dagger.Directory) (string, error) {
 	return dag.Container().
-		From("golang:1.26-alpine").
+		From("golang:1.27-alpine").
 		WithEnvVariable("GOCACHE", "/go-build-cache").
 		WithEnvVariable("GOMODCACHE", "/go-mod-cache").
 		WithMountedCache("/go-build-cache", dag.CacheVolume("go-build-cache")).
@@ -110,7 +110,7 @@ func (m *BlogBuilder) BuildBinary(source *dagger.Directory, publicDir *dagger.Di
 	)
 
 	return dag.Container().
-		From("golang:1.26-alpine").
+		From("golang:1.27-alpine").
 		WithEnvVariable("GOCACHE", "/go-build-cache").
 		WithEnvVariable("GOMODCACHE", "/go-mod-cache").
 		WithEnvVariable("CGO_ENABLED", "0").
@@ -163,7 +163,7 @@ func (m *BlogBuilder) Container(
 
 	// Create minimal runtime container
 	return dag.Container().
-		From("alpine:3.21").
+		From("alpine:3.25").
 		WithExec([]string{"apk", "add", "--no-cache", "ca-certificates", "tzdata"}).
 		WithFile("/usr/local/bin/blog", binary).
 		// Create non-root user
