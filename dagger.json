@@ -4,8 +4,8 @@
   "toolchains": [
     {
       "name": "app-base",
-      "source": "github.com/jwhumphries/app-base/dagger@JWH-21-hugo-site",
-      "pin": "4b1e35fcf79535a5b0f1faa9fca788b2942cb86d",
+      "source": "github.com/jwhumphries/app-base/dagger@v0.4.0",
+      "pin": "64b2fc35bfc3267189d1d93733be14e72e6eb504",
       "customizations": [
         {
           "argument": "hugoDir",
