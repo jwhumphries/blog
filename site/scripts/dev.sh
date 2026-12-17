@@ -1,14 +1,9 @@
 #!/bin/sh
 set -e
 
-echo "🔄 Syncing Hugo module dependencies..."
 hugo mod npm pack
+# Hugo rejects packages in bun's default isolated store.
+bun install --linker hoisted
+export PATH="$PWD/node_modules/.bin:$PATH"
 
-echo "📦 Installing npm dependencies..."
-npm install
-
-echo "🚀 Starting Hugo development server..."
-hugo server \
-    --bind 0.0.0.0 \
-    --buildDrafts \
-    --disableFastRender
+exec hugo server --bind 0.0.0.0 --buildDrafts --disableFastRender --poll 700ms

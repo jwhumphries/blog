@@ -1,0 +1,24 @@
+# task dev: hugo server on http://localhost:1313 with drafts and live reload.
+name: blog
+
+services:
+  site:
+    build: site
+    working_dir: /project
+    volumes:
+      - ./site:/project
+      - node-modules:/project/node_modules
+      - hugo-cache:/cache/hugo
+    environment:
+      HUGO_CACHEDIR: /cache/hugo
+    ports:
+      - "1313:1313"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:1313/"]
+      interval: 5s
+      start_period: 5m
+      start_interval: 2s
+
+volumes:
+  node-modules:
+  hugo-cache:
