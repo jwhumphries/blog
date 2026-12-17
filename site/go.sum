@@ -4,3 +4,5 @@ github.com/jwhumphries/shiloh v0.0.0-20261217012415-7ba4b64079d8 h1:nT0Nc6VI8WBc
 github.com/jwhumphries/shiloh v0.0.0-20261217012415-7ba4b64079d8/go.mod h1:yq3HyMiHqTWIerBV823BcilDbZx841QwOPdDI6cfHAo=
 github.com/jwhumphries/shiloh v1.1.2 h1:AaCux+AzioDtcsRIHOtSpsCR15JHU4rboQ6gvYtxfLo=
 github.com/jwhumphries/shiloh v1.1.2/go.mod h1:yq3HyMiHqTWIerBV823BcilDbZx841QwOPdDI6cfHAo=
+github.com/jwhumphries/shiloh v1.2.0 h1:uxtuwSg76CUMM0YAbRaaqlKZuReSKpYB87BnwANt7IQ=
+github.com/jwhumphries/shiloh v1.2.0/go.mod h1:yq3HyMiHqTWIerBV823BcilDbZx841QwOPdDI6cfHAo=
