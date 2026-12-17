@@ -5,9 +5,12 @@
     {
       "name": "app-base",
       "source": "github.com/jwhumphries/app-base/dagger@JWH-21-hugo-site",
-      "pin": "33573ce4341ecb7dbd63345767a5126b6ba30de2",
+      "pin": "4b1e35fcf79535a5b0f1faa9fca788b2942cb86d",
       "customizations": [
-        {"argument": "hugoDir", "default": "site"}
+        {
+          "argument": "hugoDir",
+          "default": "site"
+        }
       ]
     }
   ]
