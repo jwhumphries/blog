@@ -9,7 +9,7 @@
 /site/packages/
 /site/package.json
 /site/hugo_stats.json
-/site/bun.lock
+/site/package-lock.json
 /site/assets/jsconfig.json
 /site/.hugo_build.lock
 # Drafts

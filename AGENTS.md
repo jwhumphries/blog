@@ -13,7 +13,7 @@ https://blog.johnhumphries.dev on fly.io.
 - `task check`: Go lint and tests plus the Hugo build, through Dagger. Run it before pushing.
 - `task lint`, `task test`, `task fmt`, `task generate`, `task build`, `task release`.
 - `task release:tag TAG=vX.Y.Z` cuts a release; `task deploy:fly` and `task deploy:helm` deploy a published digest or chart. Never put secrets in `fly.toml`, `chart/values.yaml` or the Taskfile.
-- Do not run hugo, bun or node on the host; use the containers or Dagger.
+- Do not run hugo, npm or node on the host; use the containers or Dagger.
 
 ## Conventions
 
@@ -29,7 +29,8 @@ structure, tooling or CI:
 
 - No `frontend/`: the toolchain's `hugoDir: site` builds the site into
   `internal/static/dist` and replaces the bun checks with `hugo-build`.
-- Theme packages come from shiloh's `package.hugo.json` through
+- Hugo runs in the official Hugo image, with its Node.js and npm (no bun).
+  `site/hugo-docker-entrypoint.sh` installs shiloh's packages through
   `hugo mod npm pack`; `site/package.json` is generated and ignored.
 - `site/config/_default/security.toml` allows `tailwindcss`: Hugo 0.172
   dropped it from the default exec allowlist.

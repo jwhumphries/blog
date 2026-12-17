@@ -59,7 +59,7 @@ tasks:
   dev:
     desc: Start hugo server with drafts on http://localhost:1313
     cmds:
-      - docker compose up --build --detach --wait --wait-timeout 600
+      - docker compose up --detach --wait --wait-timeout 600
       - echo "http://localhost:1313 (task dev:logs, task dev:stop)"
 
   dev:stop:
@@ -77,7 +77,7 @@ tasks:
     requires:
       vars: [NAME]
     cmds:
-      - docker compose run --rm --build --entrypoint hugo site new content posts/{{.NAME}}.md
+      - docker compose run --rm site new content posts/{{.NAME}}.md
 
   generate:
     desc: Build the Hugo site into internal/static/dist through Dagger
