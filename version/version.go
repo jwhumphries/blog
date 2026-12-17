@@ -1,11 +1,5 @@
+// Package version holds the build version, stamped at link time.
 package version
 
-// Version information injected at build time via ldflags
-var (
-	// Tag is the git tag or version string
-	Tag = "dev"
-	// Commit is the git commit SHA
-	Commit = "unknown"
-	// BuildTime is the build timestamp
-	BuildTime = "unknown"
-)
+// Version is set with -ldflags "-X <module>/version.Version=...".
+var Version = "dev"

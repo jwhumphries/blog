@@ -1,26 +1,18 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>jwhumphries/renovate-config"
+    "github>jwhumphries/renovate-config:grouped",
+    "github>jwhumphries/renovate-config:dagger",
+    "github>jwhumphries/renovate-config:go"
   ],
-  "baseBranchPatterns": [
-    "main"
-  ],
-  "ignorePaths": [
-    ".dagger/**"
-  ],
-  "minimumReleaseAge": null,
-  "platformAutomerge": true,
   "packageRules": [
     {
-      "description": "Automerge minor changes",
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "pin",
-        "digest"
+      "description": "site/go.mod only pins Hugo modules (marked // indirect): track them, and skip go mod tidy, which would drop them because no Go code imports them",
+      "matchFileNames": [
+        "site/go.mod"
       ],
-      "automerge": true
+      "enabled": true,
+      "postUpdateOptions": []
     }
   ]
 }

@@ -1,0 +1,20 @@
+# task dev: hugo server on http://localhost:1313 with drafts and live reload.
+name: blog
+
+services:
+  site:
+    image: ghcr.io/gohugoio/hugo:v0.172.3@sha256:9a16babd604d23ada7858b9171a4d7d9c5c74c468c71548ba84ef6f4a8b7c050
+    command: server --bind 0.0.0.0 --buildDrafts --disableFastRender --poll 700ms
+    volumes:
+      - ./site:/project
+      - hugo-cache:/cache
+    ports:
+      - "1313:1313"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:1313/"]
+      interval: 5s
+      start_period: 5m
+      start_interval: 2s
+
+volumes:
+  hugo-cache:

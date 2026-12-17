@@ -1,23 +1,24 @@
-# Hugo generated
-public/
-site/public/
-site/resources/
-site/.hugo_build.lock
-site/hugo_stats.json
-site/package.json
-site/package-lock.json
-site/node_modules/
+# Hugo build embedded by Go; the placeholder keeps go:embed compiling
+/internal/static/dist/*
+!/internal/static/dist/.gitkeep
 
-#Drafts
-site/drafts/
-
-# Go binary
-blog
-
-# OS files
+# Hugo output and generated npm files
+/site/public/
+/site/resources/
+/site/node_modules/
+/site/packages/
+/site/package.json
+/site/hugo_stats.json
+/site/package-lock.json
+/site/assets/jsconfig.json
+/site/.hugo_build.lock
+# Drafts
+/site/drafts/
+/tmp/
+/bin/
+/.task/
+/.env
 .DS_Store
-
-# IDE
 .idea/
 .vscode/
 CLAUDE.md
