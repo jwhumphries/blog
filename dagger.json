@@ -1,8 +1,14 @@
 {
-  "name": "blog-builder",
+  "name": "blog",
   "engineVersion": "v0.21.12",
-  "sdk": {
-    "source": "go"
-  },
-  "source": ".dagger"
+  "toolchains": [
+    {
+      "name": "app-base",
+      "source": "github.com/jwhumphries/app-base/dagger@JWH-21-hugo-site",
+      "pin": "33573ce4341ecb7dbd63345767a5126b6ba30de2",
+      "customizations": [
+        {"argument": "hugoDir", "default": "site"}
+      ]
+    }
+  ]
 }

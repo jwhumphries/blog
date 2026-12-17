@@ -1,88 +1,152 @@
-# https://taskfile.dev
-
-version: '3'
+version: "3"
 
 vars:
-  NAME: blog
+  APP: blog
+  IMAGE: ghcr.io/jwhumphries/blog
+  CHART: oci://ghcr.io/jwhumphries/charts/blog
+  VERSION:
+    sh: git describe --tags --always --dirty 2>/dev/null || echo dev
 
 tasks:
   default:
-    desc: Show available tasks
+    desc: List tasks
     silent: true
     cmds:
       - task --list
 
-  # Development tasks
-  dev:
-    desc: Start Hugo development server with live reload (in Docker)
-    dir: site
-    cmds:
-      - echo "🐳 Building dev container..."
-      - docker build --target dev -t blog-dev .
-      - echo "🚀 Starting Hugo development server..."
-      - echo "   Available at http://localhost:1313"
-      - echo "   Press Ctrl+C to stop"
-      - docker run --rm -it -p 1313:1313 -v "{{.TASKFILE_DIR}}/site:/project" blog-dev
+  setup:
+    desc: Use .githooks/pre-push in this clone and report what attested pushes still need
     silent: true
+    cmds:
+      - cmd: |
+          set -eu
+          prefix=$(git rev-parse --show-prefix)
+          git config --local core.hooksPath "${prefix}.githooks"
+          echo "core.hooksPath=${prefix}.githooks"
+          if [ -n "$prefix" ] && [ -f ../attest/go.mod ]; then
+            # Inside app-base: build the tool from the repo instead of go.mod.
+            go build -C ../attest -o "$PWD/bin/attest" .
+            git config --local attest.bin "$PWD/bin/attest"
+            git config --local attest.dir "${prefix%/}"
+            echo "attest.bin=$PWD/bin/attest attest.dir=${prefix%/}"
+          fi
+          attest=$(git config --get attest.bin || echo "go tool attest")
+          missing=0
+          for tool in ssh-keygen dagger; do
+            command -v "$tool" >/dev/null 2>&1 || { echo "missing: $tool"; missing=1; }
+          done
+          $attest help >/dev/null 2>&1 || { echo "missing: attest (go.mod tool directive or git config attest.bin)"; missing=1; }
+          key=$(git config --get --type=path attest.key || true)
+          if [ -z "$key" ]; then
+            echo "missing: signing key; run '$attest init' for the one-time setup"; missing=1
+          elif [ ! -f "$key" ]; then
+            echo "missing: key file $key (git config attest.key)"; missing=1
+          fi
+          if ! git config --get attest.identity >/dev/null && ! git config --get user.email >/dev/null; then
+            echo "missing: git config attest.identity"; missing=1
+          fi
+          if [ "$missing" = 0 ]; then
+            echo "ready: pushes run 'dagger check' on the pushed tree and attest it"
+          else
+            echo "pushes still work; until the above is fixed, CI runs the checks itself"
+          fi
 
-  # Build tasks
-  build:
-    desc: Build the Hugo site using Dagger
+  attest:verify:
+    desc: Verify the attestation for HEAD's tree against origin/main's allowed_signers
     cmds:
-      - echo "🛠️ Building Hugo site..."
-      - dagger call hugo-build --source . export --path ./public
-    silent: true
+      - $(git config --get attest.bin || echo go tool attest) verify
+
+  dev:
+    desc: Start hugo server with drafts on http://localhost:1313
+    cmds:
+      - docker compose up --build --detach --wait --wait-timeout 600
+      - echo "http://localhost:1313 (task dev:logs, task dev:stop)"
+
+  dev:stop:
+    desc: Stop the dev stack (volumes are kept)
+    cmds:
+      - docker compose down
+
+  dev:logs:
+    desc: Follow the dev stack logs
+    cmds:
+      - docker compose logs --follow
+
+  post:
+    desc: "Create a draft post from the posts archetype: NAME=my-post-slug"
+    requires:
+      vars: [NAME]
+    cmds:
+      - docker compose run --rm --build --entrypoint hugo site new content posts/{{.NAME}}.md
+
+  generate:
+    desc: Build the Hugo site into internal/static/dist through Dagger
+    cmds:
+      - dagger call app-base generate export --path .
+
+  check:
+    desc: Run every check (Go lint and tests, Hugo build)
+    cmds:
+      - dagger check
 
   lint:
-    desc: Run golangci-lint on Go code
+    desc: Run golangci-lint
     cmds:
-      - echo "🔍 Running linter..."
-      - dagger call lint --source .
-    silent: true
+      - dagger call app-base lint-go
 
   test:
-    desc: Run Go tests
+    desc: Run the Go tests
     cmds:
-      - echo "🧪 Running tests..."
-      - dagger call test --source .
-    silent: true
+      - dagger call app-base test-go
 
-  # Container tasks
-  container:
-    desc: Build the container image using Dagger
+  fmt:
+    desc: Format Go code in place
     cmds:
-      - echo "🐳 Building container image..."
-      - dagger call container --source . --git .git
-    silent: true
+      - dagger call --auto-apply app-base fmt
 
-  container-run:
-    desc: Build and run the container locally for testing
+  build:
+    desc: "Build bin/{{.APP}} with the site embedded (PLATFORM=darwin/arm64 for a host binary; default linux)"
     cmds:
-      - echo "🐳 Building and running container..."
-      - dagger call container --source . --git .git as-tarball export --path ./blog.tar
-      - |
-        IMAGE_ID=$(docker load -i blog.tar | sed -n 's/.*\(sha256:[a-f0-9]*\).*/\1/p')
-        docker tag $IMAGE_ID blog:latest
-      - rm blog.tar
-      - echo "🚀 Starting container on port 8080..."
-      - echo "   Metrics available at http://localhost:9101/metrics"
-      - echo "   Press Ctrl+C to stop"
-      - docker run --rm -p 8080:8080 -p 9101:9101 blog:latest
-    silent: true
+      - dagger call app-base build --version {{.VERSION}} {{if .PLATFORM}}--platform {{.PLATFORM}}{{end}} export --path bin/{{.APP}}
 
-  # Clean tasks
-  clean:
-    desc: Clean all generated files
+  release:
+    desc: Build the release image and load it into Docker as {{.APP}}:{{.VERSION}}
     cmds:
-      - echo "🧹 Cleaning up..."
-      - rm -rf public
-      - rm -rf site/public
-      - rm -rf site/resources
-      - rm -rf site/node_modules
-      - rm -f site/hugo_stats.json
-      - rm -f site/package.json
-      - rm -f site/package-lock.json
-      - rm -f blog
-      - echo "✅ Cleanup complete"
-    silent: true
-    ignore_error: true
+      - dagger call app-base release --version {{.VERSION}} export-image --name {{.APP}}:{{.VERSION}}
+
+  release:tag:
+    desc: "Tag origin/main as TAG=vX.Y.Z and push the tag, which runs the release workflow"
+    requires:
+      vars: [TAG]
+    preconditions:
+      - sh: echo "{{.TAG}}" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
+        msg: "TAG must look like v1.2.3"
+      - sh: git fetch --quiet origin main && [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]
+        msg: "check out main at origin/main first"
+    cmds:
+      - git tag -a {{.TAG}} -m "Release {{.TAG}}"
+      - git push origin {{.TAG}}
+
+  deploy:fly:
+    desc: "Deploy a published image to fly.io: DIGEST=sha256:<64 hex> (from the release run summary)"
+    requires:
+      vars: [DIGEST]
+    preconditions:
+      - sh: echo "{{.DIGEST}}" | grep -Eq '^sha256:[0-9a-f]{64}$'
+        msg: "DIGEST must be sha256:<64 hex>, not a tag"
+    cmds:
+      - echo "flyctl deploy --config fly.toml --image {{.IMAGE}}@{{.DIGEST}}"
+      - flyctl deploy --config fly.toml --image {{.IMAGE}}@{{.DIGEST}} --ha=false
+
+  deploy:helm:
+    desc: "helm upgrade --install the published chart CHART_VERSION=X.Y.Z into the current kube context (NAMESPACE, RELEASE, VALUES optional)"
+    requires:
+      vars: [CHART_VERSION]
+    vars:
+      RELEASE: '{{.RELEASE | default .APP}}'
+      NAMESPACE: '{{.NAMESPACE | default .APP}}'
+    cmds:
+      - cmd: |
+          ctx=$(kubectl config current-context 2>/dev/null || echo "current context of ${KUBECONFIG:-~/.kube/config}")
+          echo "helm upgrade --install {{.RELEASE}} {{.CHART}} --version {{.CHART_VERSION}} --namespace {{.NAMESPACE}} (context: $ctx)"
+      - helm upgrade --install {{.RELEASE}} {{.CHART}} --version {{.CHART_VERSION}} --namespace {{.NAMESPACE}} --create-namespace {{if .VALUES}}--values {{.VALUES}}{{end}} --wait
