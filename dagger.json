@@ -1,11 +1,11 @@
 {
   "name": "blog",
-  "engineVersion": "v0.21.12",
+  "engineVersion": "v1.0.0",
   "toolchains": [
     {
       "name": "app-base",
-      "source": "github.com/jwhumphries/app-base/dagger@v0.4.0",
-      "pin": "64b2fc35bfc3267189d1d93733be14e72e6eb504",
+      "source": "github.com/jwhumphries/app-base/dagger@v0.5.0",
+      "pin": "12451d972ca98a44b30304e742ce2cdbdc992e18",
       "customizations": [
         {
           "argument": "hugoDir",
