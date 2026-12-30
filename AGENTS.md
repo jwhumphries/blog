@@ -27,7 +27,7 @@ structure, tooling or CI:
 
 ## Deviations from app-base
 
-- No `frontend/`: the toolchain's `hugoDir: site` builds the site into
+- No `frontend/`: the app-base `hugoDir` setting (`site`) builds the site into
   `internal/static/dist` and replaces the bun checks with `hugo-build`.
 - Hugo runs in the official Hugo image, with its Node.js and npm (no bun).
   `site/hugo-docker-entrypoint.sh` installs shiloh's packages through
